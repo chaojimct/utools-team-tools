@@ -1,0 +1,21 @@
+{
+  "main": "index.html",
+  "preload": "preload/services.js",
+  "logo": "logo.png",
+  "development": {
+    "main": "http://localhost:5173"
+  },
+  "features": [
+    {
+      "code": "urls",
+      "explain": "网页快开，管理常用网址并从搜索框快速打开",
+      "mainPush": true,
+      "cmds": ["网页快开", "快开", "urls"]
+    },
+    {
+      "code": "docs",
+      "explain": "团队共享文档，支持 Markdown 编辑与预览",
+      "cmds": ["团队文档", "共享文档", "docs"]
+    }
+  ]
+}
