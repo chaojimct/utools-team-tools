@@ -1,7 +1,8 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
+import { parseDocIdFromFeatureCode, syncDocFeatures } from '../docFeatures'
 
-defineProps({
+const props = defineProps({
   enterAction: { type: Object, default: null }
 })
 import { marked } from 'marked'
@@ -26,6 +27,7 @@ function loadDocs() {
 function saveDocs() {
   try {
     window.utools?.dbStorage?.setItem(STORAGE_KEY, JSON.stringify(docs.value))
+    syncDocFeatures()
   } catch (e) {
     console.error('保存失败', e)
   }
@@ -121,7 +123,25 @@ function importDocs(e) {
   e.target.value = ''
 }
 
-onMounted(loadDocs)
+function applyEnterAction(action) {
+  const docId = parseDocIdFromFeatureCode(action?.code)
+  if (!docId) return
+  const doc = docs.value.find((d) => d.id === docId)
+  if (doc) openDoc(doc)
+}
+
+onMounted(() => {
+  loadDocs()
+  syncDocFeatures()
+  applyEnterAction(props.enterAction)
+})
+
+watch(
+  () => props.enterAction,
+  (action) => {
+    applyEnterAction(action)
+  }
+)
 </script>
 
 <template>

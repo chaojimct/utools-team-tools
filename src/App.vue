@@ -3,13 +3,25 @@ import { onMounted, ref } from 'vue'
 import Docs from './Docs/index.vue'
 import Urls from './Urls/index.vue'
 import { setupMainPush } from './mainPush'
+import { isDocFeatureCode, syncDocFeatures } from './docFeatures'
+import { openSiteByFeatureCode, isUrlSiteFeatureCode, syncUrlSiteFeatures } from './urlFeatures'
 
 const route = ref('')
 const enterAction = ref({})
 
 onMounted(() => {
   setupMainPush()
+  syncDocFeatures()
+  syncUrlSiteFeatures()
   window.utools?.onPluginEnter?.((action) => {
+    if (isDocFeatureCode(action.code)) {
+      route.value = 'docs'
+      enterAction.value = action
+      return
+    }
+    if (isUrlSiteFeatureCode(action.code)) {
+      if (openSiteByFeatureCode(action.code)) return
+    }
     route.value = action.code
     enterAction.value = action
   })

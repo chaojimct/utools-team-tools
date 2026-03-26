@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { syncUrlSiteFeatures } from '../urlFeatures'
 
 defineProps({
   enterAction: { type: Object, default: null }
@@ -24,6 +25,7 @@ function loadSites() {
 function saveSites() {
   try {
     window.utools?.dbStorage?.setItem(STORAGE_KEY, JSON.stringify(sites.value))
+    syncUrlSiteFeatures()
   } catch (e) {
     console.error('保存失败', e)
   }
@@ -56,7 +58,10 @@ function openUrl(site) {
   window.utools?.outPlugin?.()
 }
 
-onMounted(loadSites)
+onMounted(() => {
+  loadSites()
+  syncUrlSiteFeatures()
+})
 </script>
 
 <template>
@@ -92,7 +97,7 @@ onMounted(loadSites)
         <h2>网页快开 · 配置</h2>
         <button class="btn-link" @click="view = 'list'">返回列表</button>
       </header>
-      <p class="tip">新添加的链接会自动加入主搜索框快速打开（输入「网页快开」或「快开」后搜索即可）。</p>
+      <p class="tip">新添加的链接会自动加入主搜索框（可直接输入名称或关键词快速打开）。</p>
       <div class="add-form">
         <input v-model="newName" placeholder="名称（可选）" class="form-input" />
         <input v-model="newUrl" placeholder="网址（必填）" class="form-input" />
